@@ -1,0 +1,47 @@
+name: Image Relevance & Auto-Tagging
+
+description: >
+  A Python backend system that uses AI vision and semantic embeddings
+  to classify images, generate structured metadata, rank images against
+  written content, reject unsafe or irrelevant matches, and support
+  human review.
+
+language: Python
+
+stack:
+  - FastAPI
+  - SQLAlchemy
+  - PostgreSQL
+  - Pydantic
+  - OpenAI API
+  - Docker Compose
+  - pytest
+
+features:
+  - structured image analysis
+  - semantic embeddings
+  - cosine similarity ranking
+  - mismatch guard
+  - confidence thresholds
+  - no-confident-match behavior
+  - human review
+  - AI usage logging
+  - estimated cost tracking
+  - failure logging
+  - operational reporting
+  - idempotent AI processing
+  - labeled evaluation
+
+evaluation:
+  dataset_size: 10
+  metric: Top-1 Precision
+  initial_score: 0.500
+  final_score: 1.000
+  similarity_threshold: 0.30
+  negative_control: no_confident_match
+
+documentation:
+  - README.md
+  - DESIGN.md
+  - BUILDLOG.md
+  - EVIDENCE.md

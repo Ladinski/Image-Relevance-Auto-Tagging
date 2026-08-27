@@ -436,3 +436,53 @@ The system can now:
 - return no confident match
 - persist suggestions
 - support human review
+
+
+
+
+---
+
+## Phase 4 — Automated Tests and Evaluation Framework
+
+### Automated Tests
+
+Automated tests were added for core deterministic behavior.
+
+The test suite covers:
+
+- cosine similarity
+- identical vectors
+- orthogonal vectors
+- invalid embedding dimensions
+- zero vectors
+- valid vision metadata
+- invalid confidence values
+- empty subjects
+- unexpected AI output fields
+- mismatch guard acceptance
+- low-similarity rejection
+- low-confidence rejection
+- wolf-versus-fox rejection
+
+The mismatch guard is tested independently from the external AI provider so its safety behavior remains deterministic.
+
+### Evaluation Framework
+
+A labeled evaluation dataset and evaluation script were added.
+
+Each evaluation item maps:
+
+- a post ID
+- the expected correct image ID
+
+The evaluator runs the real matching pipeline and compares the system's selected image against the labeled result.
+
+The primary metric is Top-1 Precision.
+
+The initial evaluation dataset contains one known fox example while the evaluation framework is being developed.
+
+The final evaluation dataset will contain at least ten labeled post/image pairs before completion.
+
+### Result
+
+The project now has reproducible automated checks for its core safety and matching logic, as well as a script for objectively measuring retrieval quality.

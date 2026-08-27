@@ -23,3 +23,15 @@ class CostService:
         )
 
         return input_cost + output_cost
+
+    @staticmethod
+    def estimate_embedding_cost(
+        input_tokens: int | None,
+    ) -> float:
+        input_tokens = input_tokens or 0
+
+        return (
+            input_tokens
+            / 1_000_000
+            * settings.openai_embedding_input_cost_per_1m
+        )

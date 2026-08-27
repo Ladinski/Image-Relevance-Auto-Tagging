@@ -2,6 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.core.database import SessionLocal
 from app.core.database import get_db
+from app.services.semantic_processing_service import (
+    SemanticProcessingService,
+)
 from app.repositories.image_repository import ImageRepository
 from app.schemas.image import (
     ImageCreate,
@@ -235,4 +238,43 @@ def process_image_batch(
         "message": "Batch processing queued",
         "queued": len(image_ids),
         "image_ids": image_ids,
+    }
+
+
+@router.post(
+    "/{image_id}/embed",
+)
+def embed_image(
+    image_id: int,
+    db: Session = Depends(get_db),
+):
+    image = ImageRepository.get_by_id(
+        db,
+        image_id,
+    )
+
+    if image is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Image not found",
+        )
+
+    try:
+        service = SemanticProcessingService()
+
+        embedding = service.embed_image(
+            db,
+            image_id,
+        )
+
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
+
+    return {
+        "image_id": image_id,
+        "dimensions": len(embedding),
+        "status": "embedded",
     }

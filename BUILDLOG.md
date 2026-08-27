@@ -333,3 +333,106 @@ The image-processing pipeline now supports:
 - configurable cost tracking
 
 The test image successfully completed background and batch processing and remained stored as a completed image.
+
+
+---
+
+## Phase 3 — Semantic Matching and Mismatch Guard
+
+### Embeddings
+
+Image captions and post content are converted into semantic embeddings using OpenAI embeddings.
+
+Image and post embeddings are stored in PostgreSQL.
+
+The current embedding model produces 1536-dimensional vectors.
+
+### Semantic Matching
+
+Cosine similarity is used to compare post embeddings with image embeddings.
+
+The first fox article produced:
+
+- fox image similarity: 0.5799
+- wolf image similarity: 0.2894
+
+The fox image correctly ranked above the wolf image.
+
+### Mismatch Guard
+
+A mismatch guard was implemented as a separate service.
+
+The guard checks:
+
+- semantic similarity
+- vision classification confidence
+- detected subject
+- post content
+
+Candidates that do not meet the required conditions are rejected with a human-readable explanation.
+
+For the fox article:
+
+- the fox image was accepted
+- the wolf image was rejected
+
+### No Confident Match
+
+A deliberately unrelated FastAPI article was added to test safe rejection.
+
+The available images were a fox and a wolf.
+
+The matching scores were:
+
+- fox: 0.0662
+- wolf: -0.0193
+
+Both candidates were rejected.
+
+The system returned no confident match instead of selecting the highest-scoring incorrect image.
+
+### Review Workflow
+
+Matching results are persisted as suggestions.
+
+Suggestions contain:
+
+- post ID
+- image ID
+- similarity score
+- guard status
+- rejection reason
+- review status
+
+Accepted suggestions can be approved or rejected by a reviewer.
+
+Suggestions rejected by the mismatch guard cannot be manually approved through the approval endpoint.
+
+The fox suggestion was successfully approved and persisted with an approved review status.
+
+### AI Assistance
+
+AI was used to help:
+
+- implement embedding generation
+- implement cosine similarity
+- create the semantic ranking service
+- design the mismatch guard
+- implement suggestion persistence
+- create the approve/reject workflow
+- test the no-confident-match case
+
+### Result
+
+The system can now:
+
+- understand images
+- generate structured tags
+- create image embeddings
+- create post embeddings
+- rank images semantically
+- reject mismatched images
+- explain rejection decisions
+- return no confident match
+- persist suggestions
+- support human review

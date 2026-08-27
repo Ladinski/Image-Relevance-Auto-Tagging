@@ -10,11 +10,17 @@ class Settings(BaseSettings):
 
     openai_api_key: str = ""
     openai_vision_model: str = "gpt-4o-mini"
+    openai_embedding_model: str = "text-embedding-3-small"
 
     vision_confidence_threshold: float = 0.70
 
     openai_vision_input_cost_per_1m: float = 0.0
     openai_vision_output_cost_per_1m: float = 0.0
+    openai_embedding_input_cost_per_1m: float = 0.0
+
+    similarity_threshold: float = 0.40
+    vision_confidence_threshold: float = 0.70
+
 
     model_config = SettingsConfigDict(
         env_file=".env",

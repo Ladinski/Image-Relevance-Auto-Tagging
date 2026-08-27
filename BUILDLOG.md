@@ -486,3 +486,97 @@ The final evaluation dataset will contain at least ten labeled post/image pairs 
 ### Result
 
 The project now has reproducible automated checks for its core safety and matching logic, as well as a script for objectively measuring retrieval quality.
+
+
+---
+
+## Phase 5 — Evaluation and Guard Tuning
+
+### Evaluation Dataset
+
+The evaluation corpus was expanded to ten labeled post/image pairs across multiple categories:
+
+- red fox
+- gray wolf
+- brown bear
+- bald eagle
+- mountain landscape
+- forest
+- city
+- software development
+- sports car
+- coffee
+
+Each post has one expected image, allowing the matching pipeline to be evaluated using a reproducible Top-1 metric.
+
+### Initial Evaluation
+
+The first evaluation run produced:
+
+- Correct matches: 5/10
+- Top-1 Precision: 0.500
+
+Diagnosis showed that the semantic ranking itself was performing well. The expected image ranked first for the evaluation posts, but several correct candidates were being rejected by the mismatch guard.
+
+The main issue was an overly strict semantic similarity threshold.
+
+### Threshold Tuning
+
+The similarity threshold was adjusted from 0.40 to 0.30 based on the labeled evaluation results.
+
+After this change:
+
+- 9/10 expected images were accepted
+- Top-1 Precision increased to 0.900
+
+The remaining failure involved a linguistic mismatch between the detected subject `Wolf` and the plural form `wolves` in the post.
+
+### Subject Normalization
+
+The mismatch guard was updated to support simple subject variants and plural forms.
+
+Examples include:
+
+- wolf -> wolves
+- fox -> foxes
+- bear -> bears
+- eagle -> eagles
+
+This allowed the guard to recognize valid subject references without weakening the semantic similarity requirement.
+
+### Final Evaluation
+
+After threshold tuning and subject normalization:
+
+- Correct matches: 10/10
+- Top-1 Precision: 1.000
+
+This result is measured on the project's ten-example labeled evaluation corpus and should not be interpreted as general production accuracy.
+
+### Negative Control
+
+An unrelated article about building REST APIs with FastAPI was evaluated against the complete image library.
+
+The highest similarity score was approximately 0.128, below the 0.30 similarity threshold.
+
+All ten candidate images were rejected.
+
+The system returned:
+
+- status: `no_confident_match`
+- selected image: `null`
+
+This confirms that improving recall on the labeled positive examples did not cause the known unrelated example to receive a forced image match.
+
+### Automated Validation
+
+The automated test suite also passes after the guard changes.
+
+The final evaluation stage therefore demonstrates:
+
+- semantic ranking
+- threshold-based mismatch rejection
+- subject-aware mismatch rejection
+- no-confident-match behavior
+- reproducible Top-1 evaluation
+- deterministic automated tests

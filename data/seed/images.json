@@ -1,0 +1,42 @@
+[
+  {
+    "filename": "red_fox.jpg",
+    "file_path": "data/images/red_fox.jpg"
+  },
+  {
+    "filename": "gray_wolf.jpg",
+    "file_path": "data/images/gray_wolf.jpg"
+  },
+  {
+    "filename": "brown_bear.jpg",
+    "file_path": "data/images/brown_bear.jpg"
+  },
+  {
+    "filename": "bald_eagle.jpg",
+    "file_path": "data/images/bald_eagle.jpg"
+  },
+  {
+    "filename": "mountain.jpg",
+    "file_path": "data/images/mountain.jpg"
+  },
+  {
+    "filename": "forest.jpg",
+    "file_path": "data/images/forest.jpg"
+  },
+  {
+    "filename": "city.jpg",
+    "file_path": "data/images/city.jpg"
+  },
+  {
+    "filename": "laptop_code.jpg",
+    "file_path": "data/images/laptop_code.jpg"
+  },
+  {
+    "filename": "sports_car.jpg",
+    "file_path": "data/images/sports_car.jpg"
+  },
+  {
+    "filename": "coffee.jpg",
+    "file_path": "data/images/coffee.jpg"
+  }
+]

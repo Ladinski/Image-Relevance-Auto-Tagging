@@ -2,5 +2,41 @@
   {
     "post_id": 1,
     "expected_image_id": 1
+  },
+  {
+    "post_id": 3,
+    "expected_image_id": 2
+  },
+  {
+    "post_id": 4,
+    "expected_image_id": 3
+  },
+  {
+    "post_id": 5,
+    "expected_image_id": 4
+  },
+  {
+    "post_id": 6,
+    "expected_image_id": 5
+  },
+  {
+    "post_id": 7,
+    "expected_image_id": 6
+  },
+  {
+    "post_id": 8,
+    "expected_image_id": 7
+  },
+  {
+    "post_id": 9,
+    "expected_image_id": 8
+  },
+  {
+    "post_id": 10,
+    "expected_image_id": 9
+  },
+  {
+    "post_id": 11,
+    "expected_image_id": 10
   }
 ]

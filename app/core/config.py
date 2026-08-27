@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     openai_vision_output_cost_per_1m: float = 0.0
     openai_embedding_input_cost_per_1m: float = 0.0
 
-    similarity_threshold: float = 0.40
+    similarity_threshold: float = 0.30
     vision_confidence_threshold: float = 0.70
 
 

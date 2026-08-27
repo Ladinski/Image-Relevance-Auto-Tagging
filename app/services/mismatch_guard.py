@@ -4,6 +4,28 @@ from app.schemas.guard import GuardResult
 
 class MismatchGuard:
     @staticmethod
+    def _subject_variants(word: str) -> set[str]:
+        word = word.lower().strip()
+
+        variants = {word}
+
+        if word.endswith("f"):
+            variants.add(word[:-1] + "ves")
+
+        elif word.endswith("fe"):
+            variants.add(word[:-2] + "ves")
+
+        elif word.endswith(
+            ("s", "x", "z", "ch", "sh")
+        ):
+            variants.add(word + "es")
+
+        else:
+            variants.add(word + "s")
+
+        return variants
+
+    @staticmethod
     def evaluate(
         *,
         similarity_score: float,
@@ -13,7 +35,10 @@ class MismatchGuard:
         post_title: str,
         post_content: str,
     ) -> GuardResult:
-        if image_confidence < settings.vision_confidence_threshold:
+        if (
+            image_confidence
+            < settings.vision_confidence_threshold
+        ):
             return GuardResult(
                 accepted=False,
                 reason=(
@@ -22,7 +47,10 @@ class MismatchGuard:
                 ),
             )
 
-        if similarity_score < settings.similarity_threshold:
+        if (
+            similarity_score
+            < settings.similarity_threshold
+        ):
             return GuardResult(
                 accepted=False,
                 reason=(
@@ -31,22 +59,31 @@ class MismatchGuard:
                 ),
             )
 
-        normalized_subject = image_subject.lower().strip()
-
         post_text = (
             f"{post_title} {post_content}"
         ).lower()
 
         subject_words = [
             word
-            for word in normalized_subject.split()
+            for word in image_subject.lower().split()
             if len(word) > 2
         ]
 
-        subject_matches = any(
-            word in post_text
-            for word in subject_words
-        )
+        subject_matches = False
+
+        for word in subject_words:
+            variants = (
+                MismatchGuard._subject_variants(
+                    word
+                )
+            )
+
+            if any(
+                variant in post_text
+                for variant in variants
+            ):
+                subject_matches = True
+                break
 
         if not subject_matches:
             return GuardResult(
@@ -60,5 +97,7 @@ class MismatchGuard:
 
         return GuardResult(
             accepted=True,
-            reason="Candidate passed mismatch guard.",
+            reason=(
+                "Candidate passed mismatch guard."
+            ),
         )

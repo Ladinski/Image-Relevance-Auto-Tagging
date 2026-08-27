@@ -31,6 +31,15 @@ class ImageProcessingService:
         if image is None:
             raise ValueError("Image not found")
 
+        # Idempotency:
+        # do not call the vision model again if the image
+        # has already been processed successfully.
+        if (
+            image.processing_status == "completed"
+            and image.metadata_record is not None
+        ):
+            return image.metadata_record
+
         image.processing_status = "processing"
         db.commit()
 

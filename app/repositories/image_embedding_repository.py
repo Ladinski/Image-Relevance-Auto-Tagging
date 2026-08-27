@@ -49,3 +49,16 @@ class ImageEmbeddingRepository:
         return list(
             db.scalars(statement).all()
         )
+
+    @staticmethod
+    def get_by_image_id(
+        db: Session,
+        image_id: int,
+    ) -> ImageEmbedding | None:
+        statement = select(
+            ImageEmbedding
+        ).where(
+            ImageEmbedding.image_id == image_id
+        )
+
+        return db.scalar(statement)

@@ -580,3 +580,70 @@ The final evaluation stage therefore demonstrates:
 - no-confident-match behavior
 - reproducible Top-1 evaluation
 - deterministic automated tests
+
+
+
+---
+
+## Phase 6 — Production Hardening
+
+### Idempotency
+
+Successful image processing and embedding generation were made idempotent.
+
+If an image has already been successfully processed, repeating the processing request returns the existing metadata instead of calling the vision model again.
+
+If an image or post already has an embedding, the existing vector is returned instead of generating another embedding.
+
+This prevents repeated successful requests from causing unnecessary AI calls or cost.
+
+### Operational Reporting
+
+System reporting endpoints were added.
+
+`GET /reports/system` reports:
+
+- total images
+- completed images
+- failed images
+- images requiring review
+- AI call count
+- failed AI call count
+- estimated AI cost
+- pending accepted suggestions requiring human review
+
+`GET /reports/failures` exposes recent recorded AI failures for debugging and operational inspection.
+
+### Failure Visibility
+
+Failed AI operations are persisted in the AI call log with:
+
+- operation
+- model
+- input reference
+- error message
+- timestamp
+
+Previous development failures remain visible instead of being silently removed.
+
+### Verification
+
+The final development dataset contains:
+
+- 10 images
+- 10 completed image classifications
+- 0 currently failed images
+- 0 images requiring low-confidence review
+
+The system report recorded 35 AI operations, including one historical failed operation from development.
+
+Idempotency was verified by repeating processing and embedding operations for an already completed image and confirming that the AI call count did not increase.
+
+The automated test suite remains passing.
+
+The labeled evaluation remains:
+
+- Correct: 10/10
+- Top-1 Precision: 1.000
+
+The unrelated FastAPI article continues to return `no_confident_match`.

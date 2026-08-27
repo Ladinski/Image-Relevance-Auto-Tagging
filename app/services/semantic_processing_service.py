@@ -17,9 +17,7 @@ from app.repositories.post_repository import (
     PostRepository,
 )
 from app.services.cost_service import CostService
-from app.services.embedding_service import (
-    EmbeddingService,
-)
+from app.services.embedding_service import EmbeddingService
 
 
 class SemanticProcessingService:
@@ -42,6 +40,16 @@ class SemanticProcessingService:
             raise ValueError(
                 "Image metadata not found"
             )
+
+        existing_embedding = (
+            ImageEmbeddingRepository.get_by_image_id(
+                db,
+                image_id,
+            )
+        )
+
+        if existing_embedding is not None:
+            return existing_embedding.embedding
 
         embedding, input_tokens = (
             self.embedding_service.create_embedding(
@@ -88,6 +96,16 @@ class SemanticProcessingService:
             raise ValueError(
                 "Post not found"
             )
+
+        existing_embedding = (
+            PostEmbeddingRepository.get_by_post_id(
+                db,
+                post_id,
+            )
+        )
+
+        if existing_embedding is not None:
+            return existing_embedding.embedding
 
         text = f"{post.title}\n\n{post.content}"
 

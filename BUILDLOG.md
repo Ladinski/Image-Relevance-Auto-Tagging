@@ -170,3 +170,83 @@ Post and image records can now exist independently before embeddings or AI metad
 ### Problems and Corrections
 
 No major issues were encountered during this stage.
+
+
+---
+
+## Phase 2 — Image Understanding Pipeline
+
+### Vision Processing
+
+The first image-understanding pipeline was implemented using the OpenAI API.
+
+The pipeline:
+
+- loads an image from the local image library
+- sends the image to a vision-capable model
+- requests structured metadata
+- validates the response with Pydantic
+- stores valid metadata in PostgreSQL
+- checks the model confidence
+- flags low-confidence results for review
+
+The structured metadata contains:
+
+- subject
+- category
+- attributes
+- caption
+- confidence
+
+The first successful test image was classified as a fox with a confidence score of 0.95.
+
+The result was stored successfully in the `image_metadata` table.
+
+### Reliability
+
+AI responses are not stored directly.
+
+The output must first pass a strict Pydantic schema.
+
+The schema rejects unexpected fields and requires all expected metadata fields.
+
+A configurable confidence threshold determines whether an image is considered complete or requires review.
+
+### Problems and Corrections
+
+Several issues were found while integrating structured vision output.
+
+The first structured-output schema was rejected because strict JSON schemas required `additionalProperties` to be disabled.
+
+This was fixed by configuring the Pydantic model with `extra="forbid"`.
+
+The `attributes` field originally had a default value, which caused it not to appear as required in the generated JSON schema.
+
+This was corrected by making `attributes` explicitly required.
+
+The initial image file had a `.jpg` filename but actually contained AVIF image data.
+
+The image was converted to a real JPEG before being sent to the vision API.
+
+After these corrections, image classification completed successfully and the metadata was stored in PostgreSQL.
+
+### AI Assistance
+
+AI was used to help:
+
+- implement the vision service
+- configure structured output
+- diagnose JSON schema validation errors
+- diagnose the image format mismatch
+- implement confidence-based review handling
+
+### Result
+
+The first image successfully completed the image-understanding pipeline.
+
+Stored metadata included:
+
+- subject: Fox
+- category: Animal
+- confidence: 0.95
+- needs_review: false

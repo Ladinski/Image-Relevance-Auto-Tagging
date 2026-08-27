@@ -3,7 +3,15 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     app_name: str = "Image Relevance & Auto-Tagging"
-    database_url: str = "postgresql+psycopg2://postgres:postgres@localhost:5432/image_relevance"
+
+    database_url: str = (
+        "postgresql+psycopg2://postgres:postgres@localhost:5432/image_relevance"
+    )
+
+    openai_api_key: str = ""
+    openai_vision_model: str = "gpt-4o-mini"
+
+    vision_confidence_threshold: float = 0.70
 
     model_config = SettingsConfigDict(
         env_file=".env",

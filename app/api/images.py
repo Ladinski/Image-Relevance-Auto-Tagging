@@ -3,7 +3,14 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.repositories.image_repository import ImageRepository
-from app.schemas.image import ImageCreate, ImageResponse
+from app.schemas.image import (
+    ImageCreate,
+    ImageDetailResponse,
+    ImageResponse,
+)
+from app.services.image_processing_service import (
+    ImageProcessingService,
+)
 
 
 router = APIRouter(
@@ -40,7 +47,7 @@ def list_images(
 
 @router.get(
     "/{image_id}",
-    response_model=ImageResponse,
+    response_model=ImageDetailResponse,
 )
 def get_image(
     image_id: int,
@@ -56,5 +63,52 @@ def get_image(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Image not found",
         )
+
+    return image
+
+
+@router.post(
+    "/{image_id}/process",
+    response_model=ImageDetailResponse,
+)
+def process_image(
+    image_id: int,
+    db: Session = Depends(get_db),
+):
+    image = ImageRepository.get_by_id(
+        db,
+        image_id,
+    )
+
+    if image is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Image not found",
+        )
+
+    try:
+        service = ImageProcessingService()
+
+        service.process_image(
+            db,
+            image_id,
+        )
+
+    except FileNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
+
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
+
+    image = ImageRepository.get_by_id(
+        db,
+        image_id,
+    )
 
     return image

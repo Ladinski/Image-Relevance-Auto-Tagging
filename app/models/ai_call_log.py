@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, Float, String, func
+from sqlalchemy import DateTime, Float, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
@@ -23,8 +23,18 @@ class AICallLog(Base):
     )
 
     input_reference: Mapped[str] = mapped_column(
-        String(255),
+        String(500),
         nullable=False,
+    )
+
+    input_tokens: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True,
+    )
+
+    output_tokens: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True,
     )
 
     estimated_cost: Mapped[float] = mapped_column(
@@ -37,6 +47,11 @@ class AICallLog(Base):
         String(50),
         nullable=False,
         index=True,
+    )
+
+    error_message: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
     )
 
     created_at: Mapped[datetime] = mapped_column(

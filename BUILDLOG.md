@@ -250,3 +250,86 @@ Stored metadata included:
 - category: Animal
 - confidence: 0.95
 - needs_review: false
+
+
+
+
+
+
+
+
+
+---
+
+## Phase 2 — Background Processing and AI Call Tracking
+
+### Background Processing
+
+Image processing was moved off the normal request path using FastAPI background tasks.
+
+The API now supports:
+
+- processing one image in the background
+- processing multiple pending or failed images as a batch
+- updating image processing state
+- continuing even if an individual image fails
+
+The batch workflow successfully processed the test fox image and returned it to the completed state.
+
+### Retry Handling
+
+The vision service retries failed AI requests up to three times before marking the operation as failed.
+
+This prevents temporary model or network failures from immediately causing permanent processing failure.
+
+### AI Usage Tracking
+
+Every successful image-analysis operation is recorded in the `ai_call_logs` table.
+
+The log includes:
+
+- operation type
+- model
+- input token count
+- output token count
+- estimated cost
+- processing status
+- failure message when applicable
+
+The first successful tracked vision call recorded:
+
+- model: gpt-4o-mini
+- input tokens: 8617
+- output tokens: 61
+- status: success
+
+Multiple successful background-processing calls were also recorded.
+
+### Cost Tracking
+
+A dedicated cost service calculates estimated cost using configurable per-million-token rates.
+
+Pricing values are stored in environment configuration instead of being hardcoded into the application.
+
+The current development configuration uses zero-value placeholder pricing until production pricing values are configured.
+
+### Problems and Corrections
+
+Background processing required each background task to create and close its own database session rather than reusing the request-scoped session.
+
+Batch processing was implemented so failure of one image does not prevent remaining images from being processed.
+
+### Result
+
+The image-processing pipeline now supports:
+
+- structured AI output
+- schema validation
+- confidence-based review
+- retries
+- background execution
+- batch processing
+- AI usage tracking
+- configurable cost tracking
+
+The test image successfully completed background and batch processing and remained stored as a completed image.

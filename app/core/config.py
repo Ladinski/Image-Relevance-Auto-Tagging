@@ -13,6 +13,9 @@ class Settings(BaseSettings):
 
     vision_confidence_threshold: float = 0.70
 
+    openai_vision_input_cost_per_1m: float = 0.0
+    openai_vision_output_cost_per_1m: float = 0.0
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

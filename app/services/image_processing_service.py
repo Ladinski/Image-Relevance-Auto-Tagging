@@ -1,15 +1,17 @@
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.repositories.ai_call_log_repository import (
+    AICallLogRepository,
+)
 from app.repositories.image_metadata_repository import (
     ImageMetadataRepository,
 )
 from app.repositories.image_repository import (
     ImageRepository,
 )
-from app.services.vision_service import (
-    VisionService,
-)
+from app.services.cost_service import CostService
+from app.services.vision_service import VisionService
 
 
 class ImageProcessingService:
@@ -27,19 +29,17 @@ class ImageProcessingService:
         )
 
         if image is None:
-            raise ValueError(
-                "Image not found"
-            )
+            raise ValueError("Image not found")
 
         image.processing_status = "processing"
         db.commit()
 
         try:
-            metadata = (
-                self.vision_service.analyze_image(
-                    image.file_path
-                )
+            result = self.vision_service.analyze_image(
+                image.file_path
             )
+
+            metadata = result.metadata
 
             needs_review = (
                 metadata.confidence
@@ -53,6 +53,24 @@ class ImageProcessingService:
                 needs_review=needs_review,
             )
 
+            estimated_cost = (
+                CostService.estimate_vision_cost(
+                    result.input_tokens,
+                    result.output_tokens,
+                )
+            )
+
+            AICallLogRepository.create(
+                db,
+                operation="image_analysis",
+                model=settings.openai_vision_model,
+                input_reference=str(image.id),
+                input_tokens=result.input_tokens,
+                output_tokens=result.output_tokens,
+                estimated_cost=estimated_cost,
+                status="success",
+            )
+
             image.processing_status = (
                 "needs_review"
                 if needs_review
@@ -64,7 +82,28 @@ class ImageProcessingService:
 
             return metadata
 
-        except Exception:
-            image.processing_status = "failed"
-            db.commit()
+        except Exception as exc:
+            db.rollback()
+
+            image = ImageRepository.get_by_id(
+                db,
+                image_id,
+            )
+
+            if image is not None:
+                image.processing_status = "failed"
+                db.commit()
+
+            AICallLogRepository.create(
+                db,
+                operation="image_analysis",
+                model=settings.openai_vision_model,
+                input_reference=str(image_id),
+                input_tokens=None,
+                output_tokens=None,
+                estimated_cost=0.0,
+                status="failed",
+                error_message=str(exc)[:2000],
+            )
+
             raise

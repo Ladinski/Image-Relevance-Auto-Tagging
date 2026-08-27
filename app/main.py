@@ -1,16 +1,23 @@
 from fastapi import FastAPI
 
 from app.api.health import router as health_router
+from app.api.images import router as images_router
+from app.api.posts import router as posts_router
 
 
 app = FastAPI(
     title="Image Relevance & Auto-Tagging",
-    description="AI-powered image understanding and semantic content matching service.",
+    description=(
+        "AI-powered image understanding and "
+        "semantic content matching service."
+    ),
     version="0.1.0",
 )
 
 
 app.include_router(health_router)
+app.include_router(images_router)
+app.include_router(posts_router)
 
 
 @app.get("/")

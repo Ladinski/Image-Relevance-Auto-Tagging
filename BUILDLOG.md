@@ -105,3 +105,68 @@ The project is currently in the initial design and setup stage. This section wil
 ## Next Step
 
 Set up PostgreSQL and SQLAlchemy and begin implementing the persistent data model.
+
+
+
+---
+
+## Phase 2 — Backend Persistence Foundation
+
+### Database
+
+PostgreSQL was added as the persistent database and runs locally through Docker.
+
+SQLAlchemy is used for ORM-based database access.
+
+Alembic is used to manage database schema migrations.
+
+The initial database contains models for:
+
+- images
+- image metadata
+- image embeddings
+- posts
+- post embeddings
+- suggestions
+- AI call logs
+
+### API and Repository Layer
+
+Pydantic schemas were added for image and post requests and responses.
+
+Repository classes were added to keep SQLAlchemy database operations separate from the HTTP layer.
+
+The following API endpoints were implemented:
+
+- POST /images
+- GET /images
+- GET /images/{image_id}
+- POST /posts
+- GET /posts
+- GET /posts/{post_id}
+
+Input validation rejects invalid requests before they reach the database.
+
+Missing resources return a clean 404 response instead of causing an internal server error.
+
+### AI Assistance
+
+AI was used to help:
+
+- define the initial SQLAlchemy models
+- configure the repository pattern
+- create Pydantic request and response schemas
+- implement the first CRUD API endpoints
+- configure Alembic migrations
+
+### Decisions I Made
+
+I kept database access inside repository classes rather than writing SQLAlchemy queries directly inside API routes.
+
+I kept the first image endpoint metadata-based instead of implementing file uploads immediately. The image processing pipeline will be added separately so storage concerns and AI processing remain separated.
+
+Post and image records can now exist independently before embeddings or AI metadata are generated.
+
+### Problems and Corrections
+
+No major issues were encountered during this stage.
